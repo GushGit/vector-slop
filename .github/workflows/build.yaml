@@ -1,0 +1,46 @@
+name: Build Vector Editor
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    name: Build on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+
+    - name: Install dependencies
+      run: |
+        pip install -r requirements.txt
+
+    # Сборка для Linux
+    - name: Build with PyInstaller (Linux)
+      if: matrix.os == 'ubuntu-latest'
+      run: |
+        pyinstaller --noconfirm --onefile --windowed --name "VectorEditor_Linux" main.py
+
+    # Сборка для Windows
+    - name: Build with PyInstaller (Windows)
+      if: matrix.os == 'windows-latest'
+      run: |
+        pyinstaller --noconfirm --onefile --windowed --name "VectorEditor_Win" main.py
+
+    # Загрузка артефактов (готовых файлов)
+    - name: Upload Artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: VectorEditor-${{ matrix.os }}
+        path: dist/
